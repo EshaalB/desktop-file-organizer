@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Express Course - Static HTML</title>
+        <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="center-container">
+        <div class="content-box">
+            <h1>Static HTML File</h1>
+            <p class="subtitle">This file is served directly from the <span class="highlight">public</span> folder</p>
+            
+            <div class="grid grid-3">
+                <div class="card">
+                    <h3>Static Files</h3>
+                    <ul>
+                        <li>Files served without processing</li>
+                        <li>Direct access to HTML, CSS, JS</li>
+                        <li>Faster loading times</li>
+                        <li>No server-side rendering</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>Express Static</h3>
+                    <ul>
+                        <li>app.use(express.static('public'))</li>
+                        <li>Automatic file serving</li>
+                        <li>URL mapping to file system</li>
+                        <li>Security through obscurity</li>
+                    </ul>
+                </div>
+                
+                <div class="card">
+                    <h3>Use Cases</h3>
+                    <ul>
+                        <li>Landing pages</li>
+                        <li>Documentation sites</li>
+                        <li>Simple web apps</li>
+                        <li>Asset hosting</li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="nav-links">
+                <a href="/">Main Route</a>
+                <a href="/welcome">Welcome</a>
+                <a href="/api/files">File Organizer</a>
+                <a href="/search?q=static">Search</a>
+                <a href="/user/123">User Profile</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 

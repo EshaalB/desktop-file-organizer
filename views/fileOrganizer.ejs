@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= title %> - Express Course</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="content-box">
+            <h1><%= title %></h1>
+            <form id="organizeForm">
+                <div class="form-group">
+                    <label for="sourcePath">Source Directory Path:</label>
+                    <input 
+                        type="text" 
+                        id="sourcePath" 
+                        name="sourcePath" 
+                        placeholder="e.g., Downloads, Desktop, Documents, Pictures, Music, Videos"
+                        required
+                    >
+                    <small style="color: #ffd700; font-size: 0.9rem;">
+                        🔒 Security: Only safe directories are allowed (Downloads, Desktop, Documents, Pictures, Music, Videos)
+                    </small>
+                </div>
+                
+                <button type="submit">Organize Files</button>
+            </form>
+            
+            <div class="mt-2">
+                <h3>Allowed Directories</h3>
+                <div class="grid grid-3">
+                    <% allowedDirectories.forEach(function(dir) { %>
+                        <div class="card">
+                            <h4><%= dir %></h4>
+                            <p>Safe to organize files from this directory</p>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+            
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Organizing files...</p>
+            </div>
+            
+            <div class="result" id="result"></div>
+            
+            <div class="categories mt-2">
+                <h2>File Categories</h2>
+                <div class="grid grid-4">
+                    <% categories.forEach(function(category) { %>
+                        <div class="card">
+                            <h3><%= category.charAt(0).toUpperCase() + category.slice(1) %></h3>
+                            <p>
+                                <% if (category === 'images') { %>
+                                    All image formats (JPG, PNG, GIF, SVG, etc.)
+                                <% } else if (category === 'documents') { %>
+                                    Word documents and text files
+                                <% } else if (category === 'pdfs') { %>
+                                    PDF files
+                                <% } else if (category === 'sheets') { %>
+                                    Excel spreadsheets and data files
+                                <% } else if (category === 'slides') { %>
+                                    PowerPoint presentations
+                                <% } else if (category === 'videos') { %>
+                                    All video formats
+                                <% } else if (category === 'audio') { %>
+                                    All audio formats
+                                <% } else if (category === 'downloads') { %>
+                                    Executables and installers
+                                <% } else if (category === 'archives') { %>
+                                    Compressed files and archives
+                                <% } else if (category === 'code') { %>
+                                    Programming and source code files
+                                <% } else if (category === 'web') { %>
+                                    Web development files (HTML, CSS, etc.)
+                                <% } else if (category === 'scripts') { %>
+                                    Batch files and automation scripts
+                                <% } else if (category === 'software') { %>
+                                    Design and software project files
+                                <% } else if (category === 'data') { %>
+                                    Database and data files
+                                <% } else if (category === 'fonts') { %>
+                                    Font files
+                                <% } else { %>
+                                    Unrecognized file types
+                                <% } %>
+                            </p>
+                        </div>
+                    <% }); %>
+                </div>
+            </div>
+            
+            <div class="mt-2">
+                <h2>Advanced Features</h2>
+                <div class="grid grid-2">
+                    <div class="card">
+                        <h3>File Statistics</h3>
+                        <p>Analyze your directory before organizing</p>
+                        <button onclick="getFileStats()" class="mt-2">Get Statistics</button>
+                    </div>
+                    <div class="card">
+                        <h3>Smart Organization</h3>
+                        <p>Automatically categorizes files by type</p>
+                        <p>Supports 15+ categories and 100+ file types</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="nav-links">
+                <a href="/welcome">Back to Welcome Page</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // JavaScript Concepts:
+        // • Event Handling: Listen for form submissions
+        // • AJAX/Fetch API: Send HTTP requests to server
+        // • DOM Manipulation: Update page content dynamically
+        // • Error Handling: Handle API errors gracefully
+        
+        document.getElementById('organizeForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const sourcePath = document.getElementById('sourcePath').value;
+            const loading = document.getElementById('loading');
+            const result = document.getElementById('result');
+            
+            // Show loading state
+            loading.style.display = 'block';
+            result.style.display = 'none';
+            
+            try {
+                const response = await fetch('/api/files/organize', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ sourcePath })
+                });
+                
+                const data = await response.json();
+                
+                // Hide loading
+                loading.style.display = 'none';
+                
+                // Show result
+                result.style.display = 'block';
+                result.className = 'result ' + (data.success ? 'success' : 'error');
+                
+                if (data.success) {
+                    const stats = data.statistics;
+                    result.innerHTML = `
+                        <h3>Success!</h3>
+                        <p>${data.message}</p>
+                        <div class="grid grid-3">
+                            <div class="card">
+                                <h4>Summary</h4>
+                                <p><strong>Files moved:</strong> ${data.results.moved}</p>
+                                <p><strong>Total processed:</strong> ${stats.totalFiles}</p>
+                                <p><strong>Processing time:</strong> ${stats.processingTime}</p>
+                            </div>
+                            <div class="card">
+                                <h4>Categories</h4>
+                                ${Object.entries(data.results.categories).map(([cat, count]) => 
+                                    `<p><strong>${cat}:</strong> ${count} files</p>`
+                                ).join('')}
+                            </div>
+                            <div class="card">
+                                <h4>Details</h4>
+                                <p><strong>Skipped:</strong> ${stats.skippedFiles}</p>
+                                <p><strong>Errors:</strong> ${stats.errors}</p>
+                                ${data.results.errors.length > 0 ? 
+                                    `<p><strong>Error count:</strong> ${data.results.errors.length}</p>` : 
+                                    ''
+                                }
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <h3>Error</h3>
+                        <p>${data.error}</p>
+                        ${data.details ? `<p><strong>Details:</strong> ${data.details}</p>` : ''}
+                    `;
+                }
+                
+            } catch (error) {
+                loading.style.display = 'none';
+                result.style.display = 'block';
+                result.className = 'result error';
+                result.innerHTML = `
+                    <h3>Network Error</h3>
+                    <p>Failed to connect to server. Please try again.</p>
+                `;
+            }
+        });
+        
+        // Function to get file statistics
+        async function getFileStats() {
+            const sourcePath = document.getElementById('sourcePath').value;
+            const result = document.getElementById('result');
+            
+            if (!sourcePath) {
+                result.style.display = 'block';
+                result.className = 'result error';
+                result.innerHTML = '<h3>Error</h3><p>Please enter a directory path first</p>';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`/api/files/statistics?sourcePath=${encodeURIComponent(sourcePath)}`);
+                const data = await response.json();
+                
+                result.style.display = 'block';
+                result.className = 'result ' + (data.success ? 'success' : 'error');
+                
+                if (data.success) {
+                    const stats = data.statistics;
+                    result.innerHTML = `
+                        <h3>Directory Statistics</h3>
+                        <div class="grid grid-3">
+                            <div class="card">
+                                <h4>Files</h4>
+                                <p><strong>Total:</strong> ${stats.totalFiles}</p>
+                                <p><strong>Directories:</strong> ${stats.totalDirectories}</p>
+                            </div>
+                            <div class="card">
+                                <h4>Size</h4>
+                                <p><strong>Total Size:</strong> ${data.humanReadableSize}</p>
+                            </div>
+                            <div class="card">
+                                <h4>Categories</h4>
+                                <p><strong>Found:</strong> ${Object.keys(stats.categories).length}</p>
+                            </div>
+                        </div>
+                        <div class="mt-2">
+                            <h4>File Categories:</h4>
+                            <div class="grid grid-4">
+                                ${Object.entries(stats.categories).map(([cat, count]) => 
+                                    `<div class="card"><h5>${cat}</h5><p>${count} files</p></div>`
+                                ).join('')}
+                            </div>
+                        </div>
+                    `;
+                } else {
+                    result.innerHTML = `
+                        <h3>Error</h3>
+                        <p>${data.error}</p>
+                        ${data.details ? `<p><strong>Details:</strong> ${data.details}</p>` : ''}
+                    `;
+                }
+                
+            } catch (error) {
+                result.style.display = 'block';
+                result.className = 'result error';
+                result.innerHTML = `
+                    <h3>Network Error</h3>
+                    <p>Failed to get statistics. Please try again.</p>
+                `;
+            }
+        }
+    </script>
+</body>
+</html> 

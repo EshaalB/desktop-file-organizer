@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Express Course - Welcome</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+    <div class="center-container">
+        <div class="content-box">
+            <h1>Hello <%= name %>!</h1>
+            <p class="subtitle">Welcome to the Express.js Course</p>
+            
+            <div class="grid grid-4">
+                <div class="card">
+                    <h3>Express Basics</h3>
+                    <p>Learn HTTP methods, routing, and middleware</p>
+                </div>
+                <div class="card">
+                    <h3>File Organizer</h3>
+                    <p>Mini project to organize files by type</p>
+                </div>
+                <div class="card">
+                    <h3>EJS Templates</h3>
+                    <p>Server-side templating with dynamic content</p>
+                </div>
+                <div class="card">
+                    <h3>Best Practices</h3>
+                    <p>Folder structure and code organization</p>
+                </div>
+            </div>
+            
+            <div class="nav-links">
+                <a href="/">Main Route</a>
+                <a href="/api/files">File Organizer</a>
+                <a href="/search?q=express">Search</a>
+                <a href="/user/123">User Profile</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 
